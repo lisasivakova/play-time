@@ -2972,6 +2972,7 @@ function ledgerFull(){
   for(const r of roundsList(LIVE)){if(r.status!=="solved"&&r.status!=="missed")continue;const d=r.endedAt||r.startedAt,s=scoreRound(r);for(const t in s)add(t,s[t],d,"pe");play(r.writer,d,"pe");play(r.guesser,d,"pe")}
   for(const r of drawList(LIVE)){if(r.status!=="solved"&&r.status!=="missed")continue;const d=r.endedAt||r.startedAt,s=scoreDraw(r);for(const t in s)add(t,s[t],d,"draw");play(r.drawer,d,"draw");play(r.guesser,d,"draw")}
   for(const v of Object.values(LIVE.solo||{})) if(v.kind==="memory"){add(v.player,v.points||0,v.date,"memory");play(v.player,v.date,"memory")}
+  for(const v of Object.values(LIVE.solo||{})) if(v.kind==="beba"){add(v.player,v.points||0,v.date,"beba");play(v.player,v.date,"beba")}
   for(const r of codeList(LIVE)) for(const p of codePoints(r)){add(p.tag,p.pts,p.d,"codenames");play(p.tag,p.d,"codenames")}
   return {points:P,plays:Q};
 }
@@ -3073,6 +3074,7 @@ function homeScreen(){
   const tile=(go,title,lang,status,icon)=>`<button class="game ${go===wild?"wild":""}" data-go="${go}"><span class="gicon">${icon}</span><span class="gtext"><b>${title}</b><span>${esc(status)}</span></span>${xMult(go,d)>1?`<span class="x2">×${xMult(go,d)} today</span>`:lang?`<span class="glang">${lang}</span>`:""}</button>`;
   const IW=`<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="12" width="9" height="9" rx="2"/><rect x="15.5" y="12" width="9" height="9" rx="2" fill="currentColor"/><rect x="28" y="12" width="9" height="9" rx="2"/></g></svg>`;
   const IS=`<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="5" width="30" height="30" rx="4"/><path d="M15 5v30M25 5v30M5 15h30M5 25h30" stroke-width="1.6"/></g><text x="10" y="13.5" font-size="7" font-weight="700" fill="currentColor" font-family="Helvetica Neue,Helvetica,Arial">5</text><text x="27" y="33.5" font-size="7" font-weight="700" fill="currentColor" font-family="Helvetica Neue,Helvetica,Arial">9</text></svg>`;
+  const IB=`<svg viewBox="0 0 40 40"><path d="M9.5 12.2a4.6 4.6 0 0 1 4.3 5.3h12.4a4.6 4.6 0 1 1 4.3 4.9a4.6 4.6 0 1 1-4.3 5.3H13.8a4.6 4.6 0 1 1-4.3-5.3a4.6 4.6 0 1 1 0-10.2Z" fill="#fff" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round" transform="translate(0 -2.6)"/></svg>`;
   const IM=`<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="20" r="8.5" fill="#fff"/><circle cx="28" cy="20" r="8.5" fill="#fff"/><path d="M8.5 22c2 2.5 5 2.5 7 0M24.5 22c2 2.5 5 2.5 7 0"/></g><circle cx="9.5" cy="18" r="1.3" fill="currentColor"/><circle cx="14.5" cy="18" r="1.3" fill="currentColor"/><circle cx="25.5" cy="18" r="1.3" fill="currentColor"/><circle cx="30.5" cy="18" r="1.3" fill="currentColor"/></svg>`;
   const ICN=`<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h18v12H12l-5 4v-4H4z" fill="#fff"/><path d="M18 18h18v12h-3v4l-5-4H18z" fill="currentColor"/></g></svg>`;
   const IP=`<svg viewBox="0 0 40 40"><text x="20" y="29" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor" font-family="Helvetica Neue,Helvetica,Arial">П</text></svg>`;
@@ -3084,14 +3086,14 @@ function homeScreen(){
      ${ps.picks?`<button class="prizebar" data-go="unlock"><svg class="gift" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M2.5 9h19M12 9v11"/><path d="M12 9C9 9 6.5 7.8 7 5.6C7.6 3.6 10.6 4.4 12 9C13.4 4.4 16.4 3.6 17 5.6C17.5 7.8 15 9 12 9Z"/></g></svg><span>You earned a prize — pick it</span><span class="arr">→</span></button>`:""}
      ${hpLetter()}
      <section class="group"><h2>Play solo</h2><p class="gsub">New every day · the same puzzle for both of you</p>
-       ${tile("wordle","Wordle","EN",wStatus,IW)}${tile("sudoku","Sudoku","",sStatus,IS)}${(()=>{const md=memDone(d,me);return tile("memory","Memory","",md?`Solved today · +${md.points}`:"Today's cards are waiting",IM).replace("</button>",isNewToday("memory")?`<span class="newtag">new</span></button>`:"</button>")})()}</section>
+       ${tile("wordle","Wordle","EN",wStatus,IW)}${tile("sudoku","Sudoku","",sStatus,IS)}${(()=>{const md=memDone(d,me);return tile("memory","Memory","",md?`Solved today · +${md.points}`:"Today's cards are waiting",IM)})()}${(()=>{const bb=bebaDone(d,me);return tile("beba","Beba Run","",bb?`Best today · +${bb.points}`:"Today's level is waiting",IB).replace("</button>",isNewToday("beba")?`<span class="newtag">new</span></button>`:"</button>")})()}</section>
           <section class="group"><h2>Battle mode</h2><p class="gsub">Take turns · one gives clues or draws, the other guesses</p>
        ${tile("pe","Игра на П","RU",pStatus,IP)}${tile("draw","Sketch","EN",dStatus,ID)}${(()=>{
          if(!codenamesOpen()){const left=dayNum(CODENAMES_FROM)-dayNum(today());
            return `<div class="game lock" aria-label="Codenames, locked"><span class="gicon">${ICN}</span><span class="gtext"><b>Codenames</b><span>Opens on Monday with the new week${left>0?` · in ${left} ${left===1?"day":"days"}`:""}</span></span><svg class="padlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>`}
          const c=codeCur(LIVE); let st="Your turn: give a clue";
          if(c){if(c.status!=="playing")st="Round over · start the next one";else if(c.phase==="clue")st=c.giver===me?"Your turn: give a clue":`${c.giver} is thinking of a clue`;else st=c.giver===me?`${otherTag(me)} is guessing`:"Your turn: guess"}
-         return tile("codenames","Codenames","RU",st,ICN).replace("</button>",isNewToday("codenames")?`<span class="newtag">new</span></button>`:"</button>")})()}</section>`;
+         return tile("codenames","Codenames","RU",st,ICN)})()}</section>`;
 }
 
 /* ---------- Игра на П (battle) ---------- */
@@ -3582,7 +3584,7 @@ function takeItem(){
 }
 
 /* ---------- daily wildcard: one game a day is worth double, the same for both ---------- */
-const GAME_NAMES={wordle:"Wordle",sudoku:"Sudoku",pe:"Игра на П",draw:"Sketch",memory:"Memory",codenames:"Codenames"};
+const GAME_NAMES={wordle:"Wordle",sudoku:"Sudoku",pe:"Игра на П",draw:"Sketch",memory:"Memory",codenames:"Codenames",beba:"Beba Run"};
 const wildOf=d=>["wordle","sudoku","pe","draw"][(hash("wild|"+d)+(S.wildShift||0))%4];
 const /* weekend boost (from the week of 9 Nov 2026): Saturday and Sunday every game counts ×2; the wildcard on a weekend counts ×3 */
 WEEKEND_FROM="2026-11-09",
@@ -4072,7 +4074,9 @@ function gobletScreen(){
     <button class="gbtn" data-go="home">See my card</button></div></div>`;
 }
 
-function go(screen){S.screen=screen;S.err=S.err.startsWith("Couldn't")?S.err:"";W.msg="";W.cur="";SS.sel=-1;if(screen!=="sudoku")SS.level=null;if(screen==="pe")ensureCurrent(LIVE);if(screen==="draw")ensureDraw(LIVE);if(screen==="codenames")ensureCode(LIVE);if(screen==="hp")HQ.reveal=false;render();scrollTo(0,0)}
+function go(screen){if(screen==="beba"){openBeba();return}
+  return go0(screen)}
+function go0(screen){S.screen=screen;S.err=S.err.startsWith("Couldn't")?S.err:"";W.msg="";W.cur="";SS.sel=-1;if(screen!=="sudoku")SS.level=null;if(screen==="pe")ensureCurrent(LIVE);if(screen==="draw")ensureDraw(LIVE);if(screen==="codenames")ensureCode(LIVE);if(screen==="hp")HQ.reveal=false;render();scrollTo(0,0)}
 function bind(){
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>pickCat(b.dataset.pick));
   document.querySelectorAll("[data-peek]").forEach(b=>b.onclick=()=>openPeek(b.dataset.peek));
@@ -4145,6 +4149,19 @@ const ICONS={"apple": "<g fill=\"none\" stroke=\"#111\" stroke-width=\"2.4\" str
 const MEM_PAIRS=12, MEM_MAX=12;
 function memDeck(d){const keys=fisher(Object.keys(ICONS),"mem|"+d+"k").slice(0,MEM_PAIRS);return fisher([...keys,...keys],"mem|"+d+"o")}
 const memId=(d,t)=>`m-${d}-${t}`;
+/* ---------- BEBA RUN (lives in ./beba-run/, reports each finished run) ---------- */
+const bebaId=(d,t)=>`b-${d}-${t}`;
+const bebaDone=(d,t)=>(LIVE.solo||{})[bebaId(d,t)];
+function openBeba(){if(document.getElementById("bebaov"))return;const me=S.choice||"";
+  const o=document.createElement("div");o.id="bebaov";o.style.cssText="position:fixed;inset:0;z-index:9999;background:#F7F4EE";
+  o.innerHTML=`<iframe src="beba-run/index.html?pt=${encodeURIComponent(me)}" title="Beba Run" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block" allow="autoplay"></iframe>`;
+  document.body.appendChild(o);document.documentElement.style.overflow="hidden"}
+function closeBeba(){const o=document.getElementById("bebaov");if(o)o.remove();document.documentElement.style.overflow="";render()}
+async function saveBeba(r){const me=S.choice;if(!me||!S.loaded)return;const d=today(),id=bebaId(d,me),pts=Math.max(0,Math.min(13,Math.round(+r.points||0)));
+  const prev=bebaDone(d,me);if(prev&&(prev.points||0)>=pts&&(prev.score||0)>=(+r.score||0))return;
+  const rec={kind:"beba",player:me,date:d,points:Math.max(pts,prev?prev.points||0:0),score:Math.max(+r.score||0,prev?prev.score||0:0),hearts:+r.hearts||0,bones:+r.bones||0,carrot:!!r.carrot,mode:r.mode==="explore"?"explore":"run"};
+  LIVE.solo[id]=rec;try{await FB.save(id,rec)}catch(e){S.err="Couldn't save your Beba Run points. Check the connection.";render()}}
+addEventListener("message",e=>{if(e.origin!==location.origin&&!(location.protocol==="file:"))return;const m=e.data||{};if(m.type==="beba-result")saveBeba(m);else if(m.type==="beba-close")closeBeba()});
 const memDone=(d,t)=>(LIVE.solo||{})[memId(d,t)];
 const memKey=()=>"mem."+today()+"."+S.choice;
 function memState(){
@@ -4426,5 +4443,11 @@ if(window.PT_TEST&&!S.choice){S.choice="LS";S.myTag="LS"}
 S.screen="home";
 (async()=>{await FB.init(); startLive()})();
 </script>
+<script>(()=>{const PT_BUILD='20261209210342';if(window.PT_TEST||location.protocol==='file:')return;let want=false;
+const idle=()=>{try{return S.screen==="home"&&!document.getElementById("bebaov")&&document.getElementById("ov").hidden&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))}catch(e){return false}};
+const go=()=>{try{location.replace(location.pathname+"?v="+Date.now())}catch(e){location.reload()}};
+async function ver(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text();const m=t.match(/const PT_BUILD='([^']+)'/);if(m&&m[1]!==PT_BUILD)want=true}catch(e){}}
+setTimeout(ver,5000);setInterval(ver,60000);setInterval(()=>{if(want&&idle())go()},4000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(want)go()}else ver()})})();</script>
 </body>
 </html>
