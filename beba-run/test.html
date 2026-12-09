@@ -783,7 +783,7 @@ function updateExplore(dt){const L=EXP;pendTick();
   for(const g of L.gifts)g.bump=Math.max(0,(g.bump||0)-dt);
   // horizontal
   if(b.state==='dig'){digTick(dt,b.y);b.vx=0}
-  else{const dir=ctrlNow()==='auto'?(kR?1:kL?-1:autoDir):(dirR?1:0)-(dirL?1:0);if(dir)b.face=dir;b.zone=b.on?zoneAt(b.x,b.y):null;const tgt=dir*225*(b.zone==='ice'?1.3:b.zone==='puddle'?.5:1),acc=b.on?(b.zone==='ice'?500:1700):1000;
+  else{const dir=ctrlNow()==='auto'?(kR?1:kL?-1:autoDir):(dirR?1:0)-(dirL?1:0);if(dir)b.face=dir;b.zone=b.on?zoneAt(b.x,b.y):null;const tgt=dir*295*(b.zone==='ice'?1.3:b.zone==='puddle'?.5:1),acc=b.on?(b.zone==='ice'?500:1700):1000;
     if(b.vx<tgt)b.vx=Math.min(tgt,b.vx+acc*dt);else if(b.vx>tgt)b.vx=Math.max(tgt,b.vx-acc*dt);
     b.phase+=dt*(b.on?Math.abs(b.vx)/16:6)}
   let nx=b.x+b.vx*dt;
@@ -1175,7 +1175,7 @@ function frame(now){const dt=Math.min(.033,(now-(last||now))/1000);last=now;upda
   requestAnimationFrame(frame)}
 useLevel();
 /* ---------- daily refresh: new day or new version → reload (never mid-run) ---------- */
-(()=>{const BUILD='20261209210347';let want=false;
+(()=>{const BUILD='20261209213137';let want=false;
   const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const go=()=>{try{const q=new URLSearchParams(location.search);q.set('v',Date.now());location.replace(location.pathname+'?'+q.toString())}catch(e){location.reload()}};
   const idle=()=>!st||st.mode!=='play';
